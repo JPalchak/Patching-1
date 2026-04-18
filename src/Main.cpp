@@ -15,7 +15,14 @@ std::mutex mutex;
 void printBoard(board_t board)
 {
   for (int i = 0; i < BOARD_WIDTH * BOARD_HEIGHT; i++)
-    std::cout << (char) (board[i] + 'A');
+  {
+    if (i > 0)
+      std::cout << ' ';
+    if (board[i] == CROSS)
+      std::cout << "AA";
+    else
+      std::cout << (char) (board[i] + 'A');
+  }
   std::cout << std::endl;
 }
 

@@ -1,4 +1,5 @@
 #include "Game.hpp"
+#include <cstdlib>
 
 Game::Game(board_t board)
 {
@@ -35,9 +36,9 @@ board_t Game::randomPermutation()
     if (piecesLeft - 1 > immovableLeft) // there are moveables left
     {
       // find a random index that has not been "placed" yet
-      int randomIndex = rand() % (piecesLeft);
+      int randomIndex = i + rand() % (piecesLeft);
       while (!(isMoveable(board[randomIndex])))
-        randomIndex = rand() % (piecesLeft);
+        randomIndex = i + rand() % (piecesLeft);
 
       // swap them
       board[i] = board[randomIndex];
@@ -45,6 +46,9 @@ board_t Game::randomPermutation()
     }
 
     // now randomise rotation
+    if (board[i] == CROSS)
+      continue;
+
     int basePiece = (board[i] / 4) * 4;
     int randomRotation = 0;
     if (isStraight(board[i]))
@@ -86,6 +90,20 @@ int Game::isValid()
 
     isValid &= isAccepting(locations);
     updateDirections(locations);
+
+    bool hasActiveLocation = false;
+    bool hasAdvancingLocation = false;
+    for (int i = 0; i < (int) locations.size(); i++)
+    {
+      seenPositions[locations[i].position] = true;
+      hasActiveLocation |= locations[i].isActive;
+      piece_t piece = board[locations[i].position];
+      hasAdvancingLocation |= locations[i].isActive && (((isMoveable(piece) && !isGrommet(piece)) || isSpool(piece)));
+    }
+    if (!hasActiveLocation)
+      return 0;
+    if (!hasAdvancingLocation)
+      return isFinished(locations) ? score : 0;
   }
   return isValid ? score : 0;
 }
@@ -170,6 +188,10 @@ bool Game::isAccepting(location_t& location)
     int pieceDirection = piece - GROMMET_LEFT;
     return isAdvanceAccepting[pieceDirection][direction];
   }
+  else if (piece == CROSS)
+  {
+    return true;
+  }
   else if (isTieOff(piece))
   {
     int pieceDirection = piece - TIE_OFF_LEFT;
@@ -246,6 +268,30 @@ void Game::updateDirections(std::vector<location_t> &locations)
 
       }
     }
+    else if (piece == CROSS)
+    {
+      int reverseDirection = (previousDirection + 2) % 4;
+      bool updatedCurrent = false;
+      for (int direction = 0; direction < 4; direction++)
+      {
+        if (direction == reverseDirection)
+          continue;
+
+        if (!updatedCurrent)
+        {
+          locations[i].direction = direction;
+          updatedCurrent = true;
+        }
+        else
+        {
+          location_t location;
+          location.position = locations[i].position;
+          location.direction = direction;
+          location.isActive = true;
+          locations.push_back(location);
+        }
+      }
+    }
   }
 }
 
@@ -280,7 +326,7 @@ bool Game::isFinished(std::vector<location_t> locations)
   for (int i = 0; i < (int) tieOffIndex.size(); i++)
   {
     bool foundMatch = false;
-    for (int j = 0; j < (int) foundTieOffs.size(); i++)
+    for (int j = 0; j < (int) foundTieOffs.size(); j++)
     {
       if (foundTieOffs[j] == tieOffIndex[i])
       {

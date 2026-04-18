@@ -3,8 +3,8 @@ A basic solver which will calculate the best move (it thinks) using multi thread
 Discussion thread https://bot-supply.com/forum/development/13919-patching-bot-logic-[c-].html
 
 ### Building (Windows / Linux)
-For windows, be sure to install ```make``` and ```g++``` using ```Cygwin``` https://www.cygwin.com/.
-To build this you will need to run ```make``` within the root directory
+On Windows, install Cygwin with the `make`, `gcc-g++`, and `binutils` packages.
+To build this you will need to run ```make``` within the root directory.
 
 ### How to use
 Inputting parameters into the program will appear to be complicated.
@@ -44,13 +44,6 @@ Example output
 ```
 IIIIIIIIOYPONIIMPFZYIINYPMAIIYNONMIIIIIIII
 main() : creating thread, 0
-main() : creating thread, 1
-main() : creating thread, 2
-main() : creating thread, 3
-main() : creating thread, 4
-main() : creating thread, 5
-main() : creating thread, 6
-main() : creating thread, 7
 5
 IIIIIIIIPOPOOIIMOFZYIIZZMMAIIMPNMZIIIIIIII
 7
@@ -61,8 +54,38 @@ IIIIIIIIMPOMZIIPNFMPIIMYYYAIIYOPMMIIIIIIII
 IIIIIIIIOPOOMIIPNFMZIIZMPYAIIMYNYMIIIIIIII
 ```
 Input to the program a series of 42 alphabetical characters to represent the board state.
+Boards can also be provided as 42 whitespace-separated piece tokens. This tokenized format supports the four-way cross piece as `AA`, which cannot be represented unambiguously in the original compact 42-character format.
 
-The program will continuously apply random moves to find better solutions on the go and output them in the same format as input.
+The program will continuously apply random moves to find better solutions on the go. Boards are printed as whitespace-separated piece tokens, using `AA` for cross pieces.
+
+### Benchmarking
+The `benchmarks` folder contains boards to test with:
+
+```
+benchmarks/boards.txt
+```
+
+To run the benchmark suite after building:
+
+```
+make benchmark
+```
+
+The benchmark executable runs each board for 2 seconds by default through the Makefile target.
+
+To run it directly with a board file and seconds per board:
+
+```
+bin/Benchmark benchmarks/boards.txt 2
+```
+
+On Windows/Cygwin, the executable may be named:
+
+```
+bin/Benchmark.exe benchmarks/boards.txt 2
+```
+
+The solver runs indefinitely by design, so the benchmark executable runs each board for the requested number of seconds and records the best score found during that window.
 
 ### Testing
-Testing is currently in progress..
+There is no dedicated unit test suite yet. Use `make benchmark` as the current smoke test.
