@@ -11,6 +11,8 @@ DEPS    = $(patsubst %,$(SRCDIR)/%,$(_DEPS))
 
 _OBJ		= $(OOBJ) Main.o
 OBJ			= $(patsubst %,$(OBJDIR)/%,$(_OBJ))
+_BENCH_OBJ	= $(OOBJ) Benchmark.o
+BENCH_OBJ	= $(patsubst %,$(OBJDIR)/%,$(_BENCH_OBJ))
 
 $(OBJDIR)/%.o: $(SRCDIR)/%.cpp $(DEPS)
 	$(CC) -c -o $@ $< $(CFLAGS)
@@ -18,9 +20,15 @@ $(OBJDIR)/%.o: $(SRCDIR)/%.cpp $(DEPS)
 $(OUTDIR)/Patcher: $(OBJ)
 	$(CC) -o $@ $^ $(CFLAGS)
 
-.PHONY: clean check all
+$(OUTDIR)/Benchmark: $(BENCH_OBJ)
+	$(CC) -o $@ $^ $(CFLAGS)
+
+.PHONY: clean check all benchmark
 
 clean:
-	rm -f $(OBJDIR)/*.o $(OUTDIR)/Patcher $(OUTDIR)/Test
+	rm -f $(OBJDIR)/*.o $(OUTDIR)/Patcher $(OUTDIR)/Benchmark $(OUTDIR)/Test
 
 check: $(OUTDIR)/Patcher $(OUTDIR)/Test
+
+benchmark: $(OUTDIR)/Benchmark
+	$(OUTDIR)/Benchmark benchmarks/boards.txt 2
